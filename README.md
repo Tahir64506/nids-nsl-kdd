@@ -1,14 +1,33 @@
 # Network Intrusion Detection System on NSL-KDD
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/notebooks/NIDS_v2.ipynb)
+[![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow)](https://huggingface.co/datasets/Tahir64506/nsl-kdd)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Final project for ML Lab (AIC 221-L), Iqra University. Author: Tahir Ali.
 
-The project classifies a network connection into one of 5 classes: **Normal, DoS, Probe, R2L, U2R**. Ten methods from the lab are compared on the NSL-KDD benchmark, and the best model is wrapped in a Gradio demo.
+A network connection is classified into one of 5 classes: **Normal, DoS, Probe, R2L, U2R**. Ten methods from the lab are compared on the NSL-KDD benchmark, and the best model is wrapped in a Gradio demo. Everything runs from one notebook.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/notebooks/NIDS_v2.ipynb)
+**Quick start:** click the Colab badge, choose a **T4 GPU** runtime and run all cells. The notebook downloads the data from the [Hugging Face dataset](https://huggingface.co/datasets/Tahir64506/nsl-kdd) by itself.
 
 ## Main finding
 
-The model that wins on validation is not the model that wins on the test file. AdaBoost has the best validation macro-F1 (0.9779) but only 0.5136 on KDDTest+, where it labels 2,748 of 2,885 R2L records as Normal. The Kumo large model ranks 7th on validation and first on the test file (macro-F1 0.7095). Part of the gap comes from 17 attack types that exist only in KDDTest+ (see the seen vs unseen analysis below).
+The model that wins on validation is not the model that wins on the test file. AdaBoost has the best validation macro-F1 (0.9779) but only 0.5136 on KDDTest+, where it labels 2,748 of 2,885 R2L records as Normal. Kumo large ranks 7th on validation and first on the test file (macro-F1 0.7095). Part of the gap comes from 17 attack types that exist only in KDDTest+ (see [Seen vs unseen attack types](#seen-vs-unseen-attack-types-mlp-only)).
+
+![Model comparison](outputs/15_model_comparison.png)
+
+## Contents
+
+- [Data](#data)
+- [Protocol](#protocol)
+- [Methods](#methods)
+- [Results](#results)
+- [Seen vs unseen attack types](#seen-vs-unseen-attack-types-mlp-only)
+- [Gradio demo](#gradio-demo)
+- [Repo structure](#repo-structure)
+- [How to run](#how-to-run)
+- [Environment notes](#environment-notes)
+- [Limitations](#limitations)
 
 ## Data
 
@@ -21,30 +40,33 @@ The model that wins on validation is not the model that wins on the test file. A
 | R2L | 995 | 2,885 |
 | U2R | 52 | 67 |
 
-41 features, 5 classes. The data files are not in this repo. They are hosted on Hugging Face: https://huggingface.co/datasets/Tahir64506/nsl-kdd (details in [`data/README.md`](data/README.md)).
+41 features, 5 classes. The files are not stored in this repo. They are hosted on Hugging Face: https://huggingface.co/datasets/Tahir64506/nsl-kdd (details in [`data/README.md`](data/README.md)). The original source is the [NSL-KDD page](https://www.unb.ca/cic/datasets/nsl.html) of the University of New Brunswick.
 
 ## Protocol
 
 - 80/20 stratified split of KDDTrain+ with seed 42 (train 100,778, validation 25,195).
-- Model selection uses **validation macro-F1 only**. KDDTest+ is scored once at the end.
+- Model selection uses **validation macro-F1 only**. KDDTest+ is scored once, at the end.
 - The scaler and encoder are fitted on the training part only.
 - Preprocessing: `log1p` on `duration`, `src_bytes`, `dst_bytes`; one-hot on `protocol_type`, `service`, `flag`; `StandardScaler` on the rest (122 input columns).
 - Class order in the code: DoS, Normal, Probe, R2L, U2R.
 
-## Methods in the notebook
+## Methods
 
-1. Candidate Elimination (general-to-specific ordering)
-2. Decision tree with cost-complexity pruning (`ccp_alpha`)
-3. Naive Bayes
-4. Keras MLP (256/128, batch norm, dropout)
-5. Linear and RBF SVM
-6. Bagging and AdaBoost
-7. Cross-validation and overfitting analysis
-8. k-means and hierarchical clustering
-9. Self-Organizing Map (MiniSom)
-10. EM semi-supervised learning
-11. NVIDIA Kumo tabular model (small, medium, large)
-12. Gradio demo
+| Method | Notebook section |
+| --- | --- |
+| Candidate Elimination (general-to-specific ordering, version space) | 4 |
+| Decision tree with `ccp_alpha` pruning | 5 |
+| Naive Bayes and smoothing | 6 |
+| Keras MLP (256/128, batch norm, dropout, early stopping) | 7 |
+| Linear and RBF SVM | 8 |
+| Bagging and AdaBoost | 9 |
+| Cross-validation and overfitting analysis | 10 |
+| k-means and hierarchical clustering | 11 |
+| Self-Organizing Map (MiniSom), including anomaly detection | 12 |
+| EM semi-supervised learning | 13 |
+| NVIDIA Kumo tabular model (small, medium, large) | 14 |
+| Final evaluation and ROC curves | 15 and 16 |
+| Gradio demo | 17 |
 
 ## Results
 
@@ -61,9 +83,9 @@ The model that wins on validation is not the model that wins on the test file. A
 | Linear SVM | 0.6665 | 0.4642 | 0.7316 | 0.5982 | 0.0653 | 0.0010 | 0.0000 |
 | Naive Bayes | 0.5922 | 0.4634 | 0.6582 | **0.7786** | 0.0703 | 0.2620 | 0.7164 |
 
-Bold marks the best value in a column (for false alarm rate, the lowest). Full tables are in [`outputs/`](outputs/).
+Bold marks the best value in a column (for false alarm rate, the lowest). The raw tables are in [`outputs/`](outputs/). Kumo large: test binary AUC 0.9729, 5-class AUC 0.9637.
 
-Kumo large: test binary AUC 0.9729, 5-class AUC 0.9637.
+![Per-class recall](outputs/15_per_class_recall.png)
 
 ### Other findings
 
@@ -90,30 +112,35 @@ Kumo large: test binary AUC 0.9729, 5-class AUC 0.9637.
 
 R2L also fails on seen types: `guess_passwd` (1,231 test, 53 train) is flagged 1.9%, `warezmaster` (944 test, 20 train) 37.7%. R2L grows from 0.79% of the training set to 12.8% of the test set. MLP accuracy on Normal plus seen attacks is 0.884, against 0.772 overall.
 
-Only the MLP was broken down, because the other trained models were not saved. Per attack type numbers: [`outputs/MLP_seen_unseen_by_attack_type.csv`](outputs/MLP_seen_unseen_by_attack_type.csv).
+Only the MLP is broken down, because the other trained models were not saved. Per attack type numbers are in [`outputs/MLP_seen_unseen_by_attack_type.csv`](outputs/MLP_seen_unseen_by_attack_type.csv). The analysis can be re-run with [`scripts/seen.py`](scripts/seen.py).
 
 ![Seen vs unseen attack types](images/seen_unseen.png)
 
 ## Gradio demo
 
-The demo uses Kumo large with a model picker. Example: a KDDTest+ record (tcp, ftp, SF, 94 source bytes) is predicted U2R with 88.0% attack probability (U2R 77%, Normal 12%, R2L 11%); the true label is U2R. A batch of 200 rows gave Normal 125, Probe 37, DoS 28, U2R 6, R2L 4.
-
-| | |
-| --- | --- |
-| ![Demo 1](images/gradio_1.png) | ![Demo 2](images/gradio_2.png) |
-| ![Demo 3](images/gradio_3.png) | ![Demo 4](images/gradio_4.png) |
-| ![Demo 5](images/gradio_5.png) | |
+Section 17 of the notebook launches a Gradio app on Kumo large, with a model picker. Example: a KDDTest+ record (tcp, ftp, SF, 94 source bytes) is predicted U2R with 88.0% attack probability (U2R 77%, Normal 12%, R2L 11%); the true label is U2R. A batch of 200 rows gave Normal 125, Probe 37, DoS 28, U2R 6, R2L 4. Example rows for the demo are in [`outputs/sample_connections.csv`](outputs/sample_connections.csv).
 
 ## Repo structure
 
 ```
 nids-nsl-kdd/
 ├── notebooks/
-│   └── NIDS_v2.ipynb          # full pipeline, Colab T4 GPU
-├── data/                      # put KDDTrain+.txt and KDDTest+.txt here
-├── outputs/                   # result tables, figures, saved MLP and preprocessing
-├── scripts/                   # seen vs unseen analysis (seen.py, seenfig.py)
-├── images/                    # Gradio screenshots and seen_unseen.png
+│   └── NIDS_v2.ipynb                  # full pipeline (Colab, T4 GPU)
+├── scripts/
+│   ├── seen.py                        # seen vs unseen analysis for the MLP
+│   └── seenfig.py                     # draws images/seen_unseen.png
+├── outputs/                           # results of the final run
+│   ├── results_validation.csv
+│   ├── results_test.csv
+│   ├── results_auc.csv
+│   ├── kumo_val_probabilities.csv
+│   ├── MLP_seen_unseen_by_attack_type.csv
+│   ├── mlp_nids.keras                 # trained MLP
+│   ├── preprocess.joblib              # fitted preprocessing
+│   ├── sample_connections.csv         # rows for the Gradio demo
+│   └── *.png                          # 21 figures from the notebook
+├── images/                            # README images
+├── data/                              # NSL-KDD files go here (see data/README.md)
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -123,9 +150,9 @@ nids-nsl-kdd/
 
 ### Google Colab (recommended)
 
-1. Click the Colab badge at the top.
+1. Click the **Open in Colab** badge at the top.
 2. Runtime > Change runtime type > **T4 GPU**.
-3. Run all cells. When asked, upload `KDDTrain+.txt.zip` and `KDDTest+.txt.zip` from the [Hugging Face dataset](https://huggingface.co/datasets/Tahir64506/nsl-kdd).
+3. Run all cells. The data is downloaded from Hugging Face automatically. A full run takes roughly 30 to 40 minutes.
 
 ### Local
 
@@ -135,23 +162,33 @@ cd nids-nsl-kdd
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-# download the two data files into data/ (commands in data/README.md)
 jupyter notebook notebooks/NIDS_v2.ipynb
 ```
 
-Start Jupyter from the repo root, as above, so the notebook finds `data/`. Results are written to `nids_outputs/` in the folder where you started Jupyter.
+Start Jupyter from the repo root so the notebook can use `data/`. The data cell downloads the two files from Hugging Face if they are missing. Results are written to `nids_outputs/` in the folder where you started Jupyter.
+
+### Re-run the seen vs unseen analysis
+
+Download the data into `data/` (commands in [`data/README.md`](data/README.md)), then from the repo root:
+
+```bash
+python scripts/seen.py
+python scripts/seenfig.py
+```
+
+`seen.py` prints the accuracy and macro-F1 of the saved MLP on KDDTest+ (0.7721 and 0.6445, the same as in the notebook), writes the per attack type csv and prints the summary numbers above. `seenfig.py` redraws the figure from that csv.
 
 ### Settings in the notebook
 
 - `QUICK = True` runs smaller samples and fewer epochs for a fast smoke test. The reported results use `QUICK = False`.
-- Seed is 42.
-- `KUMO_SIZE` selects `small`, `medium` or `large`.
+- `SEED = 42`.
+- `KUMO_SIZE` selects `small` (default), `medium` or `large`.
 
 ## Environment notes
 
 - The saved `preprocess.joblib` needs **scikit-learn 1.6.1**, and `mlp_nids.keras` needs TensorFlow, to load.
 - **Kumo needs a GPU.** Without one, the notebook skips Kumo and runs the other methods.
-- The first cell installs `gradio`, `minisom` and `structured-data-models` (imported as `sdm`).
+- The notebook installs `gradio`, `minisom` and `structured-data-models` (imported as `sdm`) in its setup cell.
 
 ## Limitations
 
@@ -160,6 +197,10 @@ Start Jupyter from the repo root, as above, so the notebook finds `data/`. Resul
 - U2R has 52 training records and R2L has 995, so their recall is low and unstable. Macro-F1 is used because accuracy hides this.
 - SVMs, cross-validation and clustering run on samples for speed. The sample sizes are stated in each notebook section.
 - Kumo predicts from a context sample of about 9,800 rows and is not trained on the full data. Its results depend on that context and the model size.
+
+## Credits
+
+Dataset: M. Tavallaee, E. Bagheri, W. Lu and A. Ghorbani, "A detailed analysis of the KDD CUP 99 data set", 2009. NSL-KDD is published by the Canadian Institute for Cybersecurity, University of New Brunswick.
 
 ## License
 
