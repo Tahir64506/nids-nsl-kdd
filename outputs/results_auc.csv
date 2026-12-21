@@ -1,0 +1,11 @@
+,val: 5-class OvR AUC,test: 5-class OvR AUC,val: binary AUC,test: binary AUC
+AdaBoost,0.9998,0.885,0.9999,0.9379
+Kumo Tabular (small),1.0,0.9612,1.0,0.967
+Bagging,0.9999,0.8705,0.9999,0.9315
+Decision Tree,0.9836,0.7328,0.9984,0.821
+Neural Network (MLP),0.9998,0.8956,0.9999,0.9475
+Kumo Tabular (medium),1.0,0.9629,1.0,0.9703
+Kumo Tabular (large),1.0,0.9637,1.0,0.9729
+RBF SVM,0.9953,0.8743,0.9996,0.8929
+Linear SVM,0.995,0.897,0.9989,0.934
+Naive Bayes,0.9545,0.7852,0.9226,0.8703
