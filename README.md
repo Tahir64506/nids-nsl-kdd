@@ -2,6 +2,9 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/notebooks/NIDS_v2.ipynb)
 [![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow)](https://huggingface.co/datasets/Tahir64506/nsl-kdd)
+[![Gradio demo code](https://img.shields.io/badge/Gradio-demo%20code-F97316?logo=gradio&logoColor=white)](demo/app.py)
+[![Demo cell in Colab](https://img.shields.io/badge/Colab-Gradio%20demo%20cell-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/notebooks/NIDS_v2.ipynb#scrollTo=c046)
+[![Slides](https://img.shields.io/badge/Slides-PDF-blue)](report/Machine_Learning_for_Network_Intrusion_Detection.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Final project for ML Lab (AIC 221-L), Iqra University. Author: Tahir Ali.
@@ -18,16 +21,22 @@ The model that wins on validation is not the model that wins on the test file. A
 
 ## Contents
 
+- [Pipeline](#pipeline)
 - [Data](#data)
 - [Protocol](#protocol)
 - [Methods](#methods)
 - [Results](#results)
 - [Seen vs unseen attack types](#seen-vs-unseen-attack-types-mlp-only)
 - [Gradio demo](#gradio-demo)
+- [Slides](#slides)
 - [Repo structure](#repo-structure)
 - [How to run](#how-to-run)
 - [Environment notes](#environment-notes)
 - [Limitations](#limitations)
+
+## Pipeline
+
+![Pipeline](images/block_diagram.png)
 
 ## Data
 
@@ -90,12 +99,12 @@ Bold marks the best value in a column (for false alarm rate, the lowest). The ra
 ### Other findings
 
 - **Decision tree:** train 1.00 vs validation 0.954. Pruning is flat up to `ccp_alpha` 1e-5, then validation falls to 0.91 at 3e-4, 0.86 at 1e-3 and 0.64 at 1e-2.
-- **Train vs CV gap:** tree 1.00 vs about 0.80; AdaBoost and RBF SVM about 0.15; Bagging about 0.13; linear SVM about 0.12.
+- **Train vs CV macro-F1 (gap):** decision tree 1.00 vs 0.80 (0.20), AdaBoost 1.00 vs 0.84 (0.16), RBF SVM 0.97 vs 0.83 (0.15), Bagging 0.97 vs 0.84 (0.14), linear SVM 0.89 vs 0.77 (0.13), Naive Bayes 0.62 vs 0.58 (0.04).
 - **RBF SVM:** best C=100, gamma=0.03, CV 0.760.
 - **Ensembles:** AdaBoost plateaus near 0.977 to 0.978 from 20 estimators. Bagging peaks near 0.973 at 20, then about 0.962.
 - **Clustering:** elbow at k=4. Silhouette 0.37 at k=2 and 0.42 to 0.48 for k=3 to 10. With k=5, one cluster holds 1,387 of 1,407 DoS and another holds 1,810 of 1,856 Normal.
 - **SOM:** anomaly AUC 0.979 (trained on normal traffic only).
-- **EM at 20% labels:** mixture 0.695, EM 0.702, decision tree 0.884, self-training 0.825. Best lambda 0.02 (0.701). EM converges in about 6 iterations.
+- **EM at 20% labels:** mixture 0.695, EM 0.702, decision tree 0.883, self-training 0.824. Best lambda 0.02 (0.702). EM converges in about 6 iterations.
 - **Candidate Elimination:** |G| goes 19, 3, 2, 1 by example 4, and |S| = 1 (12 examples).
 
 ## Seen vs unseen attack types (MLP only)
@@ -120,12 +129,31 @@ Only the MLP is broken down, because the other trained models were not saved. Pe
 
 Section 17 of the notebook launches a Gradio app on Kumo large, with a model picker. Example: a KDDTest+ record (tcp, ftp, SF, 94 source bytes) is predicted U2R with 88.0% attack probability (U2R 77%, Normal 12%, R2L 11%); the true label is U2R. A batch of 200 rows gave Normal 125, Probe 37, DoS 28, U2R 6, R2L 4. Example rows for the demo are in [`outputs/sample_connections.csv`](outputs/sample_connections.csv).
 
+| | |
+| --- | --- |
+| ![Demo header with the model picker](images/gradio_1.png) | ![Single connection tab](images/gradio_2.png) |
+| ![Prediction for the loaded record](images/gradio_3.png) | ![CSV batch tab](images/gradio_4.png) |
+| ![Batch result](images/gradio_5.png) | |
+
+Screenshots: model picker and tabs, a KDDTest+ record loaded into the form, its prediction, the CSV batch tab and the batch result.
+
+**Run it yourself:** the code of the demo is in [`demo/app.py`](demo/app.py), a standalone version of the notebook cells that runs on a CPU with the saved MLP (`python demo/app.py`). The Kumo models in the screenshots need a GPU and stay in the notebook. See [`demo/README.md`](demo/README.md) for local and Colab steps.
+
+## Slides
+
+[![Slides cover](images/slides_cover.png)](report/Machine_Learning_for_Network_Intrusion_Detection.pdf)
+
+The presentation slides of the project (13 slides) are in [`report/`](report/).
+
 ## Repo structure
 
 ```
 nids-nsl-kdd/
 ├── notebooks/
 │   └── NIDS_v2.ipynb                  # full pipeline (Colab, T4 GPU)
+├── demo/
+│   ├── app.py                         # standalone Gradio app (saved MLP, CPU)
+│   └── README.md
 ├── scripts/
 │   ├── seen.py                        # seen vs unseen analysis for the MLP
 │   └── seenfig.py                     # draws images/seen_unseen.png
@@ -139,7 +167,8 @@ nids-nsl-kdd/
 │   ├── preprocess.joblib              # fitted preprocessing
 │   ├── sample_connections.csv         # rows for the Gradio demo
 │   └── *.png                          # 21 figures from the notebook
-├── images/                            # README images
+├── report/                            # presentation slides (PDF)
+├── images/                            # README images and Gradio screenshots
 ├── data/                              # NSL-KDD files go here (see data/README.md)
 ├── requirements.txt
 ├── LICENSE
@@ -166,6 +195,14 @@ jupyter notebook notebooks/NIDS_v2.ipynb
 ```
 
 Start Jupyter from the repo root so the notebook can use `data/`. The data cell downloads the two files from Hugging Face if they are missing. Results are written to `nids_outputs/` in the folder where you started Jupyter.
+
+### Run the Gradio demo
+
+```bash
+python demo/app.py            # add --share for a public link
+```
+
+Details and the Colab steps are in [`demo/README.md`](demo/README.md).
 
 ### Re-run the seen vs unseen analysis
 
