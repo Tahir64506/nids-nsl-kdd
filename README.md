@@ -3,7 +3,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/notebooks/NIDS_v2.ipynb)
 [![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-yellow)](https://huggingface.co/datasets/Tahir64506/nsl-kdd)
 [![Gradio demo code](https://img.shields.io/badge/Gradio-demo%20code-F97316?logo=gradio&logoColor=white)](demo/app.py)
-[![Demo cell in Colab](https://img.shields.io/badge/Colab-Gradio%20demo%20cell-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/notebooks/NIDS_v2.ipynb#scrollTo=c046)
+[![Run the Gradio demo in Colab](https://img.shields.io/badge/Colab-Run%20the%20Gradio%20demo-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/demo/NIDS_Gradio_Demo.ipynb)
 [![Slides](https://img.shields.io/badge/Slides-PDF-blue)](report/Machine_Learning_for_Network_Intrusion_Detection.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -12,6 +12,8 @@ Final project for ML Lab (AIC 221-L), Iqra University. Author: Tahir Ali.
 A network connection is classified into one of 5 classes: **Normal, DoS, Probe, R2L, U2R**. Ten methods from the lab are compared on the NSL-KDD benchmark, and the best model is wrapped in a Gradio demo. Everything runs from one notebook.
 
 **Quick start:** click the Colab badge, choose a **T4 GPU** runtime and run all cells. The notebook downloads the data from the [Hugging Face dataset](https://huggingface.co/datasets/Tahir64506/nsl-kdd) by itself.
+
+**Just want to try the demo?** Click **Run the Gradio demo in Colab**, run the two cells and open the link it prints (no GPU needed).
 
 ## Main finding
 
@@ -137,7 +139,7 @@ Section 17 of the notebook launches a Gradio app on Kumo large, with a model pic
 
 Screenshots: model picker and tabs, a KDDTest+ record loaded into the form, its prediction, the CSV batch tab and the batch result.
 
-**Run it yourself:** the code of the demo is in [`demo/app.py`](demo/app.py), a standalone version of the notebook cells that runs on a CPU with the saved MLP (`python demo/app.py`). The Kumo models in the screenshots need a GPU and stay in the notebook. See [`demo/README.md`](demo/README.md) for local and Colab steps.
+**Run it yourself:** [open the demo in Colab](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/demo/NIDS_Gradio_Demo.ipynb), run the two cells and open the `gradio.live` link. The code of the demo is in [`demo/app.py`](demo/app.py), a standalone version of the notebook cells that runs on a CPU with the saved MLP (`python demo/app.py`). The Kumo models in the screenshots need a GPU and stay in the main notebook. See [`demo/README.md`](demo/README.md) for local steps.
 
 ## Slides
 
@@ -153,6 +155,7 @@ nids-nsl-kdd/
 │   └── NIDS_v2.ipynb                  # full pipeline (Colab, T4 GPU)
 ├── demo/
 │   ├── app.py                         # standalone Gradio app (saved MLP, CPU)
+│   ├── NIDS_Gradio_Demo.ipynb         # Colab notebook that starts the app
 │   └── README.md
 ├── scripts/
 │   ├── seen.py                        # seen vs unseen analysis for the MLP
@@ -202,7 +205,7 @@ Start Jupyter from the repo root so the notebook can use `data/`. The data cell 
 python demo/app.py            # add --share for a public link
 ```
 
-Details and the Colab steps are in [`demo/README.md`](demo/README.md).
+In Colab, use the [demo notebook](https://colab.research.google.com/github/Tahir64506/nids-nsl-kdd/blob/main/demo/NIDS_Gradio_Demo.ipynb). Details are in [`demo/README.md`](demo/README.md).
 
 ### Re-run the seen vs unseen analysis
 
